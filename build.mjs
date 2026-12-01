@@ -62,8 +62,8 @@ pages['projects.html'] = head('Engineering','Engineering projects','Interfaces I
     <article class="study-summary">
       <p class="eyebrow">Master’s thesis · Unity</p>
       <h3><a href="unity.html">Deep-water mooring visualisations</a></h3>
-      <p>Full-line and fairlead views from my master’s research on static mooring surrogates.</p>
-      <a class="read" href="unity.html">View the mooring images →</a>
+      <p>A Windows Unity viewer for comparing archived mooring-line shapes and end tensions.</p>
+      <a class="read" href="unity.html">Explore the mooring visualisations →</a>
     </article>
     <article class="study-summary">
       <p class="eyebrow">Engineering practice · Unreal Engine 5</p>
@@ -72,18 +72,26 @@ pages['projects.html'] = head('Engineering','Engineering projects','Interfaces I
       <a class="read" href="ue5.html">Explore the UE5 prototype →</a>
     </article>
   </div>`;
-pages['unity.html'] = head('Master’s thesis · Unity','Deep-water mooring visualisations') +
-  `<section class="section unity-section" aria-label="Mooring visualisations">
+pages['unity.html'] = head('Master’s thesis · Unity','Deep-water mooring visualisations',
+  'I built a standalone Windows viewer to compare archived static-solver and surrogate results. It brings the line shape, end tensions and geometric errors into one view.') +
+  `<section class="section unity-section" aria-label="Full-line comparison">
     ${figure({
-      image: 'mooring-case-09-full-line.png', width: 1006, height: 850,
-      alt: 'Static mooring line in Case 9 with a depth scale and seabed grid',
-      caption: 'Full line · Case 9 (slack), Global 3D surrogate, seed 42. Water depth 800 m, seabed grid spacing 100 m.',
+      image: 'unity-case-09-seabed.png', width: 1440, height: 850,
+      alt: 'Full mooring line with a projected depth scale and seabed grid, alongside a panel comparing tensions and geometry errors',
+      caption: 'Case 9 (slack) · Global 3D surrogate, seed 42. Water depth 800 m, seabed grid spacing 100 m. The side panel shows end tensions in kN and geometry errors in metres.',
     })}
+  </section>
+  <section class="section unity-section unity-detail" aria-labelledby="fairlead-heading">
     ${figure({
       image: 'mooring-case-09-fairlead.png', width: 1006, height: 850,
       alt: 'Close-up comparing the reference fairlead with the predicted endpoint',
-      caption: 'Fairlead close-up · Same case and model. The predicted endpoint is 0.440 m from the static solver reference.',
+      caption: 'Fairlead close-up of the same case, with a 0.2 m scale bar.',
     })}
+    <div>
+      <h2 id="fairlead-heading">A closer look at the fairlead</h2>
+      <p>The two lines nearly overlap in the full-line view. The close-up shows that the predicted endpoint is 0.440 m from the static solver reference in this case.</p>
+      <a class="read" href="paper1.html">Read the static surrogate study →</a>
+    </div>
   </section>`;
 pages['publications.html'] = head('Research record','Publications & manuscripts') + papers.map(pub).join('');
 pages['about.html'] = head('About',profile.name,'I work at the intersection of computational mechanics and scientific machine learning at Harbin Engineering University. My current research focuses on static and dynamic mooring-line response.') + `<p class="about-interests">${interestsLink}</p>` + edu +
