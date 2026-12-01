@@ -1,5 +1,5 @@
 export const views = {dynamic:['paper3_time_response.png','Maximum-segment tension histories at 0.025 and 0.2 Hz','How closely do the models follow maximum segment tension over one forcing cycle? The panels show 0.025 and 0.2 Hz; shading shows the minimum to maximum across three training seeds for the learned models. Paper 3, Figure 6.'],static:['paper1_fig6_slack_panel.png','Published global-3D slack mooring geometry','Static geometry · Published Paper 1, Figure 6. Blue: reference; orange dashed: proposed; green dotted: ResNet+MSE. Separate from the radial-plane accuracy result.'],error:['paper3_fig7_lowfrequency.png','Final-cycle spatial tension errors at 0.025 Hz','Error analysis · Latest Paper 3, Figure 7, 0.025 Hz. Four estimators share the original material-coordinate, phase and error colour scale.']};
-export const extraAssets=['paper1_architecture.png','paper1_training.png','paper2_decoder.png','paper3_workflow.png','paper3_time_response.png'];
+export const extraAssets=['paper1_architecture.png','paper1_training.png','paper2_decoder.png','paper3_workflow.png','paper3_time_response.png','unity-case-09-seabed.png','unity-case-09-fairlead.png'];
 const previews = {
   'paper1_architecture.png': 'paper1_architecture_preview.png',
   'paper1_training.png': 'paper1_training_preview.png',

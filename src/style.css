@@ -57,7 +57,6 @@
 .hero h1{font-size:clamp(35px,4.15vw,58px);text-wrap:balance}
 .hero h1{margin-bottom:14px}
 .hero .identity{margin:0 0 8px;line-height:1.45}
-.hero .phd-intent{margin:0 0 15px;font-weight:700;color:var(--ink)}
 .hero .lead{margin-top:0}
 #selected .section-top{margin-bottom:30px}
 #selected .section-top h2{margin-bottom:0}
@@ -82,3 +81,6 @@
   .study-opening:has(.opening-results){gap:16px}
   .opening-results td,.opening-results th{padding:7px}
 }
+
+.unity-section{padding-block:36px}
+.unity-section figure{border:1px solid var(--line);margin-bottom:22px}

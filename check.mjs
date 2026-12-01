@@ -7,7 +7,7 @@ import {projects} from './src/projects.mjs';
 const review = process.argv.includes('--release-review');
 const dist = path.join(root, review ? 'dist-release-review' : 'dist');
 const pages = [
-  'index.html', 'research.html', 'projects.html', 'publications.html', 'about.html', 'cv.html',
+  'index.html', 'research.html', 'projects.html', 'unity.html', 'publications.html', 'about.html', 'cv.html',
   'privacy.html', '404.html', ...projects.map(project => project.slug + '.html'),
 ];
 const assets = figures.map(file => 'assets/' + file);

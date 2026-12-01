@@ -13,8 +13,8 @@ await fs.rm(dist,{recursive:true,force:true});
 await fs.mkdir(path.join(dist,'assets'),{recursive:true});
 await fs.mkdir(path.join(dist,'downloads'),{recursive:true});
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const nav=[['Home','index.html'],['Research','research.html'],['Engineering','ue5.html'],['Publications','publications.html'],['About','about.html'],['CV','cv.html']];
-const figure=p=>`<figure><button class="zoom" aria-label="Enlarge ${esc(p.alt)}"><img src="assets/${p.image}" alt="${esc(p.alt)}" loading="lazy" width="1200" height="600"></button><figcaption>${p.caption}</figcaption></figure>`;
+const nav=[['Home','index.html'],['Research','research.html'],['Engineering','projects.html'],['Publications','publications.html'],['About','about.html'],['CV','cv.html']];
+const figure=p=>`<figure><button class="zoom" aria-label="Enlarge ${esc(p.alt)}"><img src="assets/${p.image}" alt="${esc(p.alt)}" loading="lazy" width="${p.width ?? 1200}" height="${p.height ?? 600}"></button><figcaption>${p.caption}</figcaption></figure>`;
 const pub=p=>`<article class="publication"><div class="eyebrow">${p.slug==='paper2' ? 'Manuscript under review at Journal of Ocean Engineering and Marine Energy' : p.status}</div><div><h3><a href="${p.slug}.html">${p.formal}</a></h3><p>${p.authors.map(a=>a===profile.name?`<strong>${a}</strong>`:a).join(' · ')} · ${p.year}${p.journalReference ? `<br>${p.journalReference}` : ''}</p><a href="${p.slug}.html">Research summary →</a>${p.links.map(([t,u])=>`<a class="publication-link" href="${u}">${t} ↗</a>`).join('')}</div></article>`;
 const head=(label,title,desc='')=>`<div class="page-head"><div class="eyebrow">${label}</div><h1>${title}</h1>${desc?`<p class="lead">${desc}</p>`:''}</div>`;
 const [, staticStudy, boundaryStudy, dynamicStudy] = projects;
@@ -42,7 +42,6 @@ pages['index.html'] = `<section class="hero"><div class="hero-grid"><div>
   <div class="eyebrow">Scientific machine learning · Computational mechanics</div>
   <h1>${homeTitle}</h1>
   <p class="identity">${degree}<br>${profile.affiliation}</p>
-  <p class="phd-intent">Seeking PhD opportunities for 2027</p>
   <p class="lead">${homeIntro}</p>
   <div class="actions"><a class="primary" href="research.html">Explore research →</a><a href="downloads/research-cv.pdf">View research CV (PDF)</a></div>
 </div>${heroVisual}</div></section>
@@ -55,11 +54,47 @@ pages['research.html'] = head('Research','Research and future directions','My wo
   </section>
   <section class="section research-section" id="interests" aria-labelledby="interests-heading">
     <h2 id="interests-heading">Research interests</h2>
-    <p>These are questions I would like to explore during a PhD.</p>
     <div class="interest-list">${researchInterests.map(([title,question,detail])=>`<div><h3>${title}</h3><p>${question}</p>${detail ? `<p>${detail}</p>` : ''}</div>`).join('')}</div>
   </section>
-  <section class="section"><h2>Engineering prototype</h2><p>I integrated simulated subsea monitoring data into a UE5 interface and tested the packaged runtime.</p><a href="ue5.html">Explore the UE5 prototype →</a></section>`;
-pages['projects.html'] = head('Engineering','From simulated data to a working interface','A locally tested UE5 prototype for subsea cable visualisation.') + '<p><a href="ue5.html">Open the UE5 project →</a></p>';
+  <section class="section"><h2>Engineering projects</h2><p>Explore my Unity viewer for static mooring results and a separate UE5 prototype for subsea monitoring.</p><a href="projects.html">Explore engineering projects →</a></section>`;
+pages['projects.html'] = head('Engineering','Engineering projects','Interfaces I built to inspect mooring predictions and display simulated subsea monitoring data.') +
+  `<div class="study-list">
+    <article class="study-summary">
+      <p class="eyebrow">Master’s thesis · Unity</p>
+      <h3><a href="unity.html">Deep-water mooring response viewer</a></h3>
+      <p>I built a Windows viewer that loads archived numerical results and compares static solver and surrogate predictions for line shape and end tensions.</p>
+      <a class="read" href="unity.html">Explore the Unity viewer →</a>
+    </article>
+    <article class="study-summary">
+      <p class="eyebrow">Engineering practice · Unreal Engine 5</p>
+      <h3><a href="ue5.html">Subsea cable monitoring prototype</a></h3>
+      <p>${summary.ue5}</p>
+      <a class="read" href="ue5.html">Explore the UE5 prototype →</a>
+    </article>
+  </div>`;
+pages['unity.html'] = head('Master’s thesis · Unity','Deep-water mooring response viewer',
+  'I built a standalone Windows viewer to compare the static solver reference and the surrogate prediction for a deep-water mooring line.') +
+  `<section class="section unity-section" aria-labelledby="full-line-heading">
+    <h2 id="full-line-heading">Full-line comparison</h2>
+    <p>Choose a preset case, a model and a camera view. The viewer loads archived solver and surrogate results bundled with the app. It draws both 41-node lines and displays end tensions in kN and geometry errors in metres.</p>
+    ${figure({
+      image: 'unity-case-09-seabed.png', width: 1440, height: 850,
+      alt: 'Unity full-line view of Case 9 with a projected depth scale, a seabed grid and a numerical comparison panel',
+      caption: 'Windows capture · Case 9 (slack), Global 3D surrogate, seed 42. The 800 m water depth is shown against a projected depth scale. Each seabed grid cell spans 100 m.',
+    })}
+  </section>
+  <section class="section unity-section" aria-labelledby="fairlead-heading">
+    <h2 id="fairlead-heading">Inspecting the fairlead</h2>
+    <p>The full-line view places the line in its engineering context. The close-up shows the offset between the predicted endpoint and the reference fairlead, where the line attaches to the structure.</p>
+    ${figure({
+      image: 'unity-case-09-fairlead.png', width: 1440, height: 850,
+      alt: 'Unity fairlead close-up of Case 9 showing the reference attachment point and the predicted endpoint',
+      caption: 'Same case and model. The close-up uses a 0.2 m scale bar. For this case, the line-node RMSE is 1.218 m and the fairlead deviation is 0.440 m relative to the internal static solver.',
+    })}
+    <p>The Windows regression test exported both lines in each of three display modes: plain, depth references, and depth references with a seabed grid. All three exports contained the same 82 node records.</p>
+    <p><a href="paper1.html">Read the static surrogate study →</a></p>
+    <p><a href="projects.html">← Engineering projects</a></p>
+  </section>`;
 pages['publications.html'] = head('Research record','Publications & manuscripts') + papers.map(pub).join('');
 pages['about.html'] = head('About',profile.name,'I work at the intersection of computational mechanics and scientific machine learning at Harbin Engineering University. My current research focuses on static and dynamic mooring-line response.') + `<p class="about-interests">${interestsLink}</p>` + edu +
   `<section class="section two"><div><h2>Engineering experience</h2><p>My undergraduate robot-head design work involved SolidWorks, D–H kinematics, actuator selection and finite-element structural checks. My graduate professional practice included UE5 integration and runtime testing.</p><a href="research.html">Explore my research →</a></div><div><h2>Methods & tools</h2><p>Python, PyTorch, NumPy, MoorPy, MoorDyn, POD and GRU workflows, Git and LaTeX. Engineering software includes SolidWorks and UE5.</p><p>${email}</p></div></section>`;
@@ -108,25 +143,26 @@ for (const p of projects) {
     <section id="methodology"><h2>Methodology</h2><p>${p.method}</p>${more(p.slug==='ue5' ? 'Communication and verification' : 'Detailed method and validation protocol',technicalContent[p.slug])}</section>
     <section id="findings"><h2>Key findings</h2><ul>${findings.map(item=>`<li>${item}</li>`).join('')}</ul><p id="interpretation">${p.interpretation}</p>${p.decomposition?more('0.05 Hz · Projection and coefficient-estimation error',decomposition):''}</section>
     <section id="limitations"><h2>Scope & limitations</h2><p>${p.limitations}</p></section>
-    <section id="links"><h2>${p.slug==='ue5' ? 'Project record' : 'Sources & links'}</h2>${p.slug==='ue5' ? '<p><a href="downloads/research-portfolio.pdf">Research portfolio (PDF)</a></p>' : `<p>${p.citations.join('<br>')}</p>${links}`}<p><a href="research.html">← Research overview</a></p>${p.slug==='paper1' ? '<p><a href="paper2.html">Next study: guaranteeing endpoint closure →</a></p>' : p.slug==='paper2' ? '<p><a href="paper3.html">Next study: testing a quasi-static reference in dynamics →</a></p>' : ''}</section>
+    <section id="links"><h2>${p.slug==='ue5' ? 'Project record' : 'Sources & links'}</h2>${p.slug==='ue5' ? '<p><a href="downloads/research-portfolio.pdf">Research portfolio (PDF)</a></p>' : `<p>${p.citations.join('<br>')}</p>${links}`}<p><a href="research.html">← Research overview</a></p>${p.slug==='paper1' ? '<p><a href="unity.html">See the static results in the Unity viewer →</a></p><p><a href="paper2.html">Next study: guaranteeing endpoint closure →</a></p>' : p.slug==='paper2' ? '<p><a href="paper3.html">Next study: testing a quasi-static reference in dynamics →</a></p>' : ''}</section>
   </div></div>`;
 }
 const script=`try{document.documentElement.dataset.theme=localStorage.getItem('theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}addEventListener('DOMContentLoaded',()=>{const m=document.querySelector('#menu'),n=document.querySelector('.links');m.onclick=()=>{const open=n.classList.toggle('open');m.setAttribute('aria-expanded',open)};document.querySelector('#theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}};const dialog=document.querySelector('dialog');let origin;document.querySelectorAll('.zoom').forEach(b=>b.onclick=()=>{origin=b;const im=b.querySelector('img');dialog.querySelector('img').src=b.dataset.original||im.src;dialog.querySelector('img').alt=im.alt;dialog.querySelector('.zoom-caption').textContent=b.closest('figure').querySelector('figcaption')?.textContent||im.alt;dialog.showModal()});dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>origin?.focus());const views=${JSON.stringify(views)};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const v=views[b.dataset.view],viewer=b.closest('.research-viewer'),im=viewer.querySelector('img');im.src='assets/'+v[0];im.alt=v[1];viewer.querySelector('figcaption').textContent=v[2];const link=viewer.querySelector('.viewer-link');link.href=b.dataset.view==='static'?'paper1.html':'paper3.html';link.textContent=b.dataset.view==='static'?'Explore the static study →':'Explore the dynamic study →';viewer.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));viewer.querySelector('.zoom').setAttribute('aria-label','Enlarge '+v[1])});addEventListener('keydown',e=>{if(e.key==='Escape'){n.classList.remove('open');m.setAttribute('aria-expanded','false')}})});`;
 await fs.writeFile(path.join(dist,'app.js'),script);await fs.writeFile(path.join(dist,'style.css'),await fs.readFile(path.join(root,'src/tokens.css'),'utf8')+await fs.readFile(path.join(root,'src/style.css'),'utf8'));
 const descriptions = {
-  'index.html': `${profile.name} · Mechanical Engineering master’s candidate · Seeking PhD opportunities for 2027. ${homeIntro}`,
+  'index.html': `${profile.name} · Computational mechanics and scientific machine learning at Harbin Engineering University. ${homeIntro}`,
   'research.html': 'Mooring response studies and future research interests in reduced-order modelling, structural dynamics, validation and uncertainty.',
   'publications.html': 'Published research and manuscripts by Xuhao Liu on static and dynamic mooring-line response.',
   'about.html': 'Xuhao Liu studies computational mechanics and scientific machine learning at Harbin Engineering University. Education, coursework and engineering experience.',
   'cv.html': 'Download Xuhao Liu’s research CV and five-page portfolio.',
-  'projects.html': 'Explore a UE5 subsea cable visualisation prototype tested with simulated data.',
+  'projects.html': 'Unity visualisation of static mooring predictions and a separate UE5 subsea monitoring prototype by Xuhao Liu.',
+  'unity.html': 'A Windows Unity viewer comparing archived solver and surrogate results for a deep-water mooring line.',
   'privacy.html': 'Privacy and aggregate analytics information for Xuhao Liu’s academic website.',
 };
 const beacon = token
   ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="${esc(JSON.stringify({token}))}"></script>`
   : '';
 const robots = production ? 'index,follow' : 'noindex,nofollow';
-for(const [file,body] of Object.entries(pages)){const group=file.startsWith('paper')?'research.html':file==='projects.html'?'ue5.html':file;const title=file==='index.html'?`${homeTitle} | Computational Mechanics & Scientific Machine Learning`:projects.find(p=>file===p.slug+'.html')?.formal||`${file==='privacy.html'?'Privacy & analytics':nav.find(x=>x[1]===group)?.[0]} | Xuhao Liu`;const description=esc(descriptions[file] || summary[file.replace('.html','')]);const canonical=siteUrl && new URL(file==='index.html'?'':file,siteUrl).href;await fs.writeFile(path.join(dist,file),`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="${robots}">${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`: ''}<title>${esc(title)}</title><meta name="description" content="${description}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${description}"><meta property="og:type" content="website"><meta property="og:image" content="${siteUrl ? esc(new URL('assets/paper1_fig6_slack_panel.png',siteUrl).href) : 'assets/paper1_fig6_slack_panel.png'}"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script src="app.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><div class="wrap nav"><a class="brand" href="index.html">Xuhao Liu<span style="color:var(--teal)">.</span></a><button id="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false">Menu</button><nav class="links" id="navigation" aria-label="Main navigation">${nav.map(([t,u])=>`<a href="${u}" ${group===u?'aria-current="page"':''}>${t}</a>`).join('')}</nav><button id="theme" aria-label="Toggle light and dark theme">◐</button></div></header><main class="wrap" id="main">${body}</main><footer><div class="wrap"><div class="footer-top"><div>${email}<br><span>${profile.email}</span></div><div class="footer-links"><a href="${profile.orcid}">ORCID ↗</a><a href="cv.html">CV →</a><a href="privacy.html">Privacy & analytics</a></div></div><p class="fine">Xuhao Liu · Harbin Engineering University · Scientific Machine Learning for Engineering Systems</p></div></footer><dialog aria-label="Enlarged scientific figure" aria-describedby="zoom-caption"><button autofocus>Close figure ×</button><img alt=""><p class="zoom-caption" id="zoom-caption"></p></dialog>${beacon}</body></html>`)}
+for(const [file,body] of Object.entries(pages)){const group=file.startsWith('paper')?'research.html':['unity.html','ue5.html'].includes(file)?'projects.html':file;const title=file==='index.html'?`${homeTitle} | Computational Mechanics & Scientific Machine Learning`:projects.find(p=>file===p.slug+'.html')?.formal||`${file==='privacy.html'?'Privacy & analytics':file==='unity.html'?'Deep-water mooring response viewer':nav.find(x=>x[1]===group)?.[0]} | Xuhao Liu`;const description=esc(descriptions[file] || summary[file.replace('.html','')]);const canonical=siteUrl && new URL(file==='index.html'?'':file,siteUrl).href;await fs.writeFile(path.join(dist,file),`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="${robots}">${canonical?`<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">`: ''}<title>${esc(title)}</title><meta name="description" content="${description}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${description}"><meta property="og:type" content="website"><meta property="og:image" content="${siteUrl ? esc(new URL('assets/paper1_fig6_slack_panel.png',siteUrl).href) : 'assets/paper1_fig6_slack_panel.png'}"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script src="app.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><div class="wrap nav"><a class="brand" href="index.html">Xuhao Liu<span style="color:var(--teal)">.</span></a><button id="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false">Menu</button><nav class="links" id="navigation" aria-label="Main navigation">${nav.map(([t,u])=>`<a href="${u}" ${group===u?'aria-current="page"':''}>${t}</a>`).join('')}</nav><button id="theme" aria-label="Toggle light and dark theme">◐</button></div></header><main class="wrap" id="main">${body}</main><footer><div class="wrap"><div class="footer-top"><div>${email}<br><span>${profile.email}</span></div><div class="footer-links"><a href="${profile.orcid}">ORCID ↗</a><a href="cv.html">CV →</a><a href="privacy.html">Privacy & analytics</a></div></div><p class="fine">Xuhao Liu · Harbin Engineering University · Scientific Machine Learning for Engineering Systems</p></div></footer><dialog aria-label="Enlarged scientific figure" aria-describedby="zoom-caption"><button autofocus>Close figure ×</button><img alt=""><p class="zoom-caption" id="zoom-caption"></p></dialog>${beacon}</body></html>`)}
 const basePath = siteUrl?.pathname || '/';
 await fs.writeFile(path.join(dist, '404.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Xuhao Liu</title><link rel="stylesheet" href="${basePath}style.css"></head><body><main class="wrap"><section class="page-head"><h1>Page not found</h1><p>The page may have moved.</p><a class="primary" href="${basePath}">Return home</a></section></main></body></html>`);
 for (const asset of figures) await copyPublicInput('assets/' + asset, path.join(dist, 'assets', asset));
